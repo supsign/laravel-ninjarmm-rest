@@ -51,18 +51,8 @@ class NinjaRMM extends BaseApi
         return $this->makeCall('devices/search', ['q' => $query])->devices;
     }
 
-    protected function getBearerToken(): string
+    protected function fetchBearerToken(array $requestData = ['scope' => 'control management monitoring'], string $requestMethod = 'post'): self
     {
-        $response = json_decode(
-            $this->fetchBearerToken([
-                'scope' => 'control management monitoring'
-            ])
-        );
-
-        if (!empty($response->resultCode) && $response->resultCode === 'FAILURE') {
-            throw new \Exception($response->errorMessage);
-        }
-
-        return $response->access_token;
+        return parent::fetchBearerToken($requestData, $requestMethod);
     }
 }
