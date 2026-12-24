@@ -16,6 +16,27 @@ class NinjaRMM extends BaseApi
         $this->clientSecret = env('NINJA_REST_CLIENT_SECRET');
     }
 
+    /**
+     * Alle Aktivitaeten zu den Filtern der API (class, after, before, user,
+     * type, ...). Eine Seite enthaelt hoechstens pageSize Eintraege, oft
+     * weniger, obwohl aeltere folgen. Deshalb wird mit olderThan ab der
+     * kleinsten ID weitergeblaettert, bis eine Seite leer bleibt.
+     * lastActivityId der Antwort ist die neueste Aktivitaet ueberhaupt und
+     * taugt nicht als Cursor.
+     */
+    public function getActivities(array $filters = []): array
+    {
+        $activities = [];
+        $filters['pageSize'] ??= 1000;
+
+        while ($page = $this->makeCall('activities', $filters)->activities) {
+            $activities = array_merge($activities, $page);
+            $filters['olderThan'] = min(array_column($page, 'id'));
+        }
+
+        return $activities;
+    }
+
     public function getDeviceCustomFields(): array
     {
         return $this->makeCall('device-custom-fields');
@@ -44,6 +65,11 @@ class NinjaRMM extends BaseApi
     public function getRoles(): array
     {
         return $this->makeCall('roles');
+    }
+
+    public function getUsers(): array
+    {
+        return $this->makeCall('users');
     }
 
     public function searchDevices(string $query): array
