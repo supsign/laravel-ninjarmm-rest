@@ -37,6 +37,25 @@ class NinjaRMM extends BaseApi
         return $activities;
     }
 
+    /**
+     * Werte der benutzerdefinierten Felder je Geraet samt Zeitpunkt der
+     * letzten Aenderung (updated), getDeviceCustomFields() liefert nur die
+     * Definitionen. Eine Seite enthaelt hoechstens 1000 Geraete, die letzte
+     * hat keinen Cursor mehr. Filter der API: df, fields, updatedAfter.
+     */
+    public function getCustomFieldValues(array $filters = []): array
+    {
+        $values = [];
+
+        do {
+            $page = $this->makeCall('queries/custom-fields-detailed', $filters);
+            $values = array_merge($values, $page->results);
+            $filters['cursor'] = $page->cursor->name ?? null;
+        } while ($filters['cursor']);
+
+        return $values;
+    }
+
     public function getDeviceCustomFields(): array
     {
         return $this->makeCall('device-custom-fields');
